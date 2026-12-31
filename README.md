@@ -1,20 +1,27 @@
 # KILOZED ESP32 Tool
 
-Tests ESP32 development boards, KZ-00024, and flashes them with the ZX-Wespi video firmware to make KZ-00025, from a web page in Chrome or Edge. The page is static: the test runs in the browser, on the computer the board is plugged into.
+Two web pages for the ESP32 of the ZX-Wespi carrier, for Chrome or Edge. They are static: everything runs in the browser, on the computer the board is plugged into.
 
-**Status:** the operator page runs locally. It is not deployed, and the customer page is not made yet.
+| Page | For | What it does |
+| --- | --- | --- |
+| Operator | KILOZED production | Tests ESP32 boards, KZ-00024, and can flash them to make KZ-00025. |
+| Flash | Customers | Flashes an ESP32 with the ZX-Wespi video firmware, for kit KZ-00026 or a board of their own. |
+
+**Status:** both run locally. Neither is deployed.
 
 ## Run It
 
 ```sh
 npm install
 npm run firmware   # download the approved firmware and check it
-npm start          # build, and open at http://localhost:8032
+npm start          # build and serve at http://localhost:8032/operator/ and /flash/
 ```
 
-`npm test` runs the test logic against simulated boards, good and faulty.
+`npm test` runs the logic of both pages against simulated boards, good and faulty.
 
-## What It Checks
+`npm run build` writes each page to a folder of its own, `dist/operator/` and `dist/flash/`. Deploy each folder as a whole, over HTTPS, to its own site. The operator page erases boards and does not belong on a public site.
+
+## What the Operator Page Checks
 
 The checks are those of the [incoming inspection](https://github.com/KILOZED/zx-wespi-carrier/blob/main/docs/production-testing.md) in KILOZED/zx-wespi-carrier, whose `tools/esp32_intake.py` is the reference: a change to one is made to both. The page also checks the chip type.
 
@@ -34,12 +41,14 @@ Results are kept in the browser until they are saved to a CSV file. Clearing the
 | File | Content |
 | --- | --- |
 | `src/inspect.js` | The test. No browser or USB code. |
+| `src/flash.js` | Flashing for customers. |
 | `src/board.js` | The connection to a board, through esptool-js. |
 | `src/firmware.js` | The approved firmware: files, addresses, and checksums. |
 | `src/records.js` | Results and their export. |
-| `src/operator.js`, `public/` | The operator page. |
+| `src/operator.js`, `public/operator/` | The operator page. |
+| `src/customer.js`, `public/flash/` | The customer page. |
 
-The firmware is not kept in this repository. The build refuses files whose checksum differs from `src/firmware.js`, and the page checks them again before each flash.
+The firmware is not kept in this repository. The build refuses files whose checksum differs from `src/firmware.js`, and the pages check them again before each flash.
 
 ## Software Used
 

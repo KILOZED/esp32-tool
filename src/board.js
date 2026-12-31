@@ -4,10 +4,17 @@ import { BoardFault } from "./inspect.js";
 
 const CP2102 = { usbVendorId: 0x10c4, usbProductId: 0xea60 };
 
-// A board plugged into a port that was allowed before is used without asking again.
-export async function choosePort() {
-  const known = (await navigator.serial.getPorts()).filter((p) => p.connected !== false && p.getInfo().usbVendorId === CP2102.usbVendorId);
-  return known.length === 1 ? known[0] : navigator.serial.requestPort({ filters: [CP2102] });
+// Silicon Labs, WCH, FTDI and Prolific: the USB chips found on ESP32 boards that customers may have.
+export const COMMON_USB_CHIPS = [0x10c4, 0x1a86, 0x0403, 0x067b].map((usbVendorId) => ({ usbVendorId }));
+
+// With `reuse`, a board plugged into a port that was allowed before is used without asking again.
+// Without filters, the browser lists every serial device.
+export async function choosePort({ filters = [CP2102], reuse = true } = {}) {
+  if (reuse) {
+    const known = (await navigator.serial.getPorts()).filter((p) => p.connected !== false && p.getInfo().usbVendorId === CP2102.usbVendorId);
+    if (known.length === 1) return known[0];
+  }
+  return navigator.serial.requestPort(filters ? { filters } : {});
 }
 
 export async function openBoard(port, log = () => {}) {

@@ -1,5 +1,5 @@
 import { choosePort, openBoard } from "./board.js";
-import { FIRMWARE, loadFirmware } from "./firmware.js";
+import { FIRMWARE, fetchFirmware } from "./firmware.js";
 import { inspect, STEPS } from "./inspect.js";
 import * as records from "./records.js";
 
@@ -66,11 +66,7 @@ async function run() {
   let board, step = "identify", r;
   try {
     // Check the firmware before touching the board.
-    const firmware = flash ? await loadFirmware(async (name) => {
-      const res = await fetch(`firmware/${name}`, { cache: "no-cache" });
-      if (!res.ok) throw new Error(`The firmware file ${name} could not be loaded.`);
-      return new Uint8Array(await res.arrayBuffer());
-    }) : null;
+    const firmware = flash ? await fetchFirmware() : null;
     board = await openBoard(port, (line) => log.push(line));
     r = await inspect(board, {
       firmware,

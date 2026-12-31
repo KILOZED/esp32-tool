@@ -29,3 +29,10 @@ export async function loadFirmware(read, firmware = FIRMWARE) {
     return { name, address, data };
   }));
 }
+
+// In the browser: the build puts the files next to each page.
+export const fetchFirmware = () => loadFirmware(async (name) => {
+  const res = await fetch(`firmware/${name}`, { cache: "no-cache" });
+  if (!res.ok) throw new Error(`The firmware file ${name} could not be loaded.`);
+  return new Uint8Array(await res.arrayBuffer());
+});
