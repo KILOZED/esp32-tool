@@ -1,4 +1,5 @@
 // Builds the static pages into dist/operator/ and dist/flash/.
+import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
 import { loadFirmware } from "../src/firmware.js";
@@ -15,6 +16,13 @@ for (const [page, script] of Object.entries(PAGES)) {
   await cp(`public/${page}`, `dist/${page}`, { recursive: true });
   for (const { name, data } of files) await writeFile(`dist/${page}/firmware/${name}`, data);
   await build({ entryPoints: [script], bundle: true, format: "esm", target: "es2022", minify: true, legalComments: "none", outfile: `dist/${page}/page.js` });
+  // A version in the address, so that browsers do not combine a new page with an old script or style.
+  let html = await readFile(`dist/${page}/index.html`, "utf8");
+  for (const name of ["page.js", "style.css"]) {
+    const version = createHash("sha256").update(await readFile(`dist/${page}/${name}`)).digest("hex").slice(0, 8);
+    html = html.replace(`"${name}"`, `"${name}?v=${version}"`);
+  }
+  await writeFile(`dist/${page}/index.html`, html);
 }
 
 const licenses = [];

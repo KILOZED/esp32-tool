@@ -21,6 +21,12 @@ npm start          # build and serve at http://localhost:8032/operator/ and /fla
 
 `npm run build` writes each page to a folder of its own, `dist/operator/` and `dist/flash/`. Deploy each folder as a whole, over HTTPS, to its own site. The operator page erases boards and does not belong on a public site.
 
+To update the customer page on the KILOZED site, commit here first, then copy it into the landing page repository and commit it there:
+
+```sh
+npm run build && rsync -a --delete dist/flash/ ../landing-page/flash/
+```
+
 ## What the Operator Page Checks
 
 The checks are those of the [incoming inspection](https://github.com/KILOZED/zx-wespi-carrier/blob/main/docs/production-testing.md) in KILOZED/zx-wespi-carrier, whose `tools/esp32_intake.py` is the reference: a change to one is made to both. The page also checks the chip type.
