@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 import { FIRMWARE, loadFirmware, sha256 } from "../src/firmware.js";
 import { BLANK_MD5, FLASH_SIZE, inspect, testPattern } from "../src/inspect.js";
-import { add, earlierNote, earlierPass, toCsv } from "../src/records.js";
+import { add, earlierNote, earlierPass, toCsv, wasFlashed } from "../src/records.js";
 import { fakeBoard } from "./fake-board.mjs";
 
 const E = 0x3ff5a000;
@@ -73,14 +73,21 @@ test("records are kept, found by address and exported", () => {
   assert.equal(earlierPass("aa", store), undefined);
   add({ mac: "aa", result: "PASS", tester: 'A "B", C', order: "=1+1" }, store);
   assert.equal(earlierPass("aa", store).result, "PASS");
+  add({ mac: "aa", result: "FAIL", item: "KZ-00025" }, store);
+  assert.equal(wasFlashed("aa", store), false);
+  add({ mac: "aa", result: "PASS", item: "KZ-00025" }, store);
+  add({ mac: "aa", result: "PASS", item: "KZ-00024" }, store);
+  assert.equal(wasFlashed("aa", store), true);
+  assert.equal(wasFlashed("bb", store), false);
   assert.match(toCsv([{ tester: 'A "B", C', order: "=1+1" }]), /'=1\+1,"A ""B"", C"/);
 });
 
-test("flashing a tested blank board is expected, and repeating a test is not", () => {
+test("changing between blank and flashed is expected, and repeating a test is not", () => {
   const time = "2026-12-30T20:00:00Z";
   assert.equal(earlierNote(undefined, "KZ-00025"), "");
   assert.match(earlierNote({ item: "KZ-00024", time }, "KZ-00025"), /^Tested before on .*, as expected\.$/);
-  for (const [before, now] of [["KZ-00024", "KZ-00024"], ["KZ-00025", "KZ-00025"], ["KZ-00025", "KZ-00024"]]) {
+  assert.match(earlierNote({ item: "KZ-00025", time }, "KZ-00024"), /as expected/);
+  for (const [before, now] of [["KZ-00024", "KZ-00024"], ["KZ-00025", "KZ-00025"]]) {
     assert.match(earlierNote({ item: before, time }, now), /already passed .* hold box/);
   }
 });

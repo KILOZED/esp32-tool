@@ -8,11 +8,15 @@ export function add(record, store = localStorage) {
 }
 export const earlierPass = (mac, store = localStorage) => mac ? all(store).findLast((r) => r.mac === mac && r.result === "PASS") : undefined;
 
-// What to say about a board that has passed before. Flashing a tested blank board is the normal case.
+// Only a flashed board can have had its test in the reference carrier.
+export const wasFlashed = (mac, store = localStorage) => Boolean(mac) && all(store).some((r) => r.mac === mac && r.item === "KZ-00025" && r.result === "PASS");
+
+// What to say about a board that has passed before. Flashing a tested blank board is normal, and so is
+// erasing one that was flashed for its carrier test.
 export function earlierNote(seen, item) {
   if (!seen) return "";
   const day = new Date(seen.time).toLocaleDateString([], { month: "short", day: "numeric" });
-  return seen.item === "KZ-00024" && item === "KZ-00025"
+  return seen.item !== item
     ? `Tested before on ${day}, as expected.`
     : `This board already passed on ${day}. That's fine if you meant to test it again. If not, put it in the hold box and ask.`;
 }

@@ -95,7 +95,7 @@ async function run() {
 
   if (r.result === "PASS") {
     retries = 0;
-    verdict("pass", "PASS", flash ? "Next, test it in the reference carrier. Don't label it yet." : "Put it in the KZ-00024 bin. It gets no label.", again, unsaved);
+    verdict("pass", "PASS", flash ? "Next, test it in the reference carrier. Don't label it yet." : records.wasFlashed(r.mac) ? "Did it pass in the reference carrier? Then put it in the KZ-00024 bin. It gets no label." : "Not finished: it still needs its test in the reference carrier. Choose Flashed module and test it again.", again, unsaved);
   } else if (r.result === "FAIL") {
     retries = 0;
     verdict("fail", "FAIL", "Put it in the reject box.", r.reason, unsaved);
