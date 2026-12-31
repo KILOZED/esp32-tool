@@ -8,6 +8,15 @@ export function add(record, store = localStorage) {
 }
 export const earlierPass = (mac, store = localStorage) => mac ? all(store).findLast((r) => r.mac === mac && r.result === "PASS") : undefined;
 
+// What to say about a board that has passed before. Flashing a tested blank board is the normal case.
+export function earlierNote(seen, item) {
+  if (!seen) return "";
+  const day = new Date(seen.time).toLocaleDateString([], { month: "short", day: "numeric" });
+  return seen.item === "KZ-00024" && item === "KZ-00025"
+    ? `Tested before on ${day}, as expected.`
+    : `This board already passed on ${day}. That's fine if you meant to test it again. If not, put it in the hold box and ask.`;
+}
+
 export function toCsv(records) {
   // A leading apostrophe stops a spreadsheet from running typed text as a formula.
   const cell = (v) => {

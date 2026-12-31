@@ -95,7 +95,7 @@ async function run() {
   let saved = true;
   try { records.add(record); } catch { saved = false; }
   const unsaved = !saved && "The result could not be recorded. Write it down, and ask for help before you go on.";
-  const again = seen && `This board already passed on ${new Date(seen.time).toLocaleString()}. If you didn't test it before, put it in the hold box and ask.`;
+  const again = records.earlierNote(seen, record.item);
 
   if (r.result === "PASS") {
     retries = 0;
