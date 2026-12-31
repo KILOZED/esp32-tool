@@ -29,7 +29,7 @@ npm run build && rsync -a --delete dist/flash/ ../landing-page/flash/
 
 ## What the Operator Page Checks
 
-The checks are those of the [incoming inspection](https://github.com/KILOZED/zx-wespi-carrier/blob/main/docs/production-testing.md) in KILOZED/zx-wespi-carrier, whose `tools/esp32_intake.py` is the reference: a change to one is made to both. The page also checks the chip type.
+The checks are those of the incoming inspection in the ZX-Wespi carrier's repository, which is not public yet. Its script, `tools/esp32_intake.py`, is the reference: a change to one is made to both. The page also checks the chip type.
 
 | Result | Meaning |
 | --- | --- |
@@ -59,3 +59,7 @@ The firmware is not kept in this repository. The build refuses files whose check
 ## Software Used
 
 [esptool-js](https://github.com/espressif/esptool-js) by Espressif, Apache License 2.0, at a fixed version. The build writes its license, and those of its dependencies, to `licenses.txt`. The firmware is by the ZX Team, under the GNU General Public License v3.0; the page links to its source.
+
+## License
+
+The code is licensed under the [MIT License](LICENSE). The license does not grant any rights to the KILOZED name or logo. The firmware and the software listed above keep their own licenses.
