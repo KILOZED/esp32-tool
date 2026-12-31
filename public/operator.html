@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>ESP32 board test | KILOZED</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><strong>KILOZED</strong><h1>ESP32 board test</h1></header>
+<main>
+<section aria-label="Test">
+  <fieldset class="choice"><legend>What are you making?</legend>
+    <label><input type="radio" name="mode" id="blank" checked><span><b>Blank board</b>KZ-00024, tested and left empty</span></label>
+    <label><input type="radio" name="mode" id="flashed"><span><b>Flashed module</b>KZ-00025, with firmware <i id="fw"></i></span></label>
+  </fieldset>
+  <div class="fields">
+    <label>Your name<input id="tester" autocomplete="off"></label>
+    <label>Order number of the boards<input id="order" autocomplete="off"></label>
+  </div>
+  <div class="look"><h2>Look at the board first</h2>
+    <ul><li>30 pins, 15 on each side, none bent</li><li>Small micro-USB socket</li><li>Metal cover says ESP32-WROOM-32</li><li>Nothing loose, burnt or broken</li></ul>
+    <p>If something is wrong, don't test it. Put it in the reject box.</p></div>
+  <button id="start" type="button">Test this board</button>
+  <p id="hint"></p>
+</section>
+<section aria-label="Result">
+  <ol id="steps"></ol>
+  <div id="verdict" role="status" aria-live="assertive"></div>
+</section>
+<section class="wide" aria-label="Results so far">
+  <div class="bar"><h2>Results</h2><span id="count"></span><button id="save" type="button">Save results to a file</button></div>
+  <div class="scroll"><table><thead><tr><th>Time<th>Result<th>Item<th>Board address<th>Reason</tr></thead><tbody id="rows"></tbody></table></div>
+  <details><summary>Technical details of the last test</summary><pre id="log"></pre></details>
+</section>
+</main>
+<footer><p id="credit"></p><p>Flashing uses Espressif's esptool-js. <a href="licenses.txt" target="_blank">Software licenses</a></p></footer>
+<script type="module" src="operator.js"></script>
+</body>
+</html>
